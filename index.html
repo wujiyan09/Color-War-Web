@@ -683,7 +683,7 @@
             <div id="panel-analyzer" style="width: 100%; display: none;">
                 <div class="setting-card glass-panel">
                     <div class="setting-row"><span>棋盘大小：<b id="an-size-label">6 × 6</b></span></div>
-                    <input type="range" id="an-size-slider" min="6" max="12" step="3" value="6">
+                    <input type="range" id="an-size-slider" min="5" max="12" step="1" value="6">
                 </div>
                 <div class="setting-card glass-panel">
                     <div style="font-weight:700; margin-bottom:8px;">我方棋子</div>
@@ -2669,7 +2669,7 @@
         function handleArchiveSelection(a) {
             if (!a) return;
             const activeCount = a.playerTypes.filter(t => t !== 'disabled').length;
-            if (selectedTab === 2 && ![6, 9, 12].includes(a.boardSize)) { alert('无法导入此存档\n分析器只支持导入 6×6、9×9 或 12×12 棋盘。'); return; }
+            if (selectedTab === 2 && !anValidSize(a.boardSize)) { alert('无法导入此存档\n分析器只支持导入 5×5 到 12×12 棋盘。'); return; }
             if ((selectedTab === 0 || selectedTab === 2) && activeCount > 2) {
                 alert('无法导入此存档\n' + (selectedTab === 0 ? '这是多人棋局，请切换到「派对」模式后再导入。' : '分析器暂不支持多人棋局存档，请选择双人存档。'));
                 return;
@@ -2703,7 +2703,8 @@
         const AN = { size: Number(localStorage.getItem('CW_Analyzer_BoardSize')) || 6, selfColor: Number(localStorage.getItem('CW_Analyzer_SelfColor')) || 0,
             board: [], brush: { owner: 0, count: 1 }, started: false, paused: false, thinking: false, waiting: false, moveCount: 0, hl: null, undo: [], worker: null, token: 0,
             line: null, frame: 0, onLine: false, best: null };
-        if (![6, 9, 12].includes(AN.size)) AN.size = 6;
+        function anValidSize(size) { return Number.isInteger(size) && size >= 5 && size <= 12; }
+        if (!anValidSize(AN.size)) AN.size = 6;
         if (AN.selfColor !== 1) AN.selfColor = 0;
         function anSyncSetup() {
             document.getElementById('an-size-slider').value = AN.size;
@@ -2725,7 +2726,7 @@
         }
         function openAnalyzer(archive = null) {
             AN.line = null; AN.onLine = false; AN.best = null;
-            const size = archive && [6, 9, 12].includes(archive.boardSize) ? archive.boardSize : AN.size;
+            const size = archive && anValidSize(archive.boardSize) ? archive.boardSize : AN.size;
             Object.assign(AN, { board: anMakeBoard(size, archive), boardSizeNow: size, brush: { owner: 0, count: 1 }, started: false, paused: false,
                 thinking: false, waiting: false, moveCount: archive?.localDuelMoveCount || 0, hl: null, undo: [] });
             document.getElementById('view-menu').classList.remove('active');
@@ -2807,7 +2808,7 @@
             return [...seats].sort((a, b) => a - b);
         }
         function canImportReplay(r) {
-            return !!r && r.boardSize >= 5 && r.boardSize <= 12 && r.moves.length > 0 && r.frames.length === r.moves.length + 1 && replaySeats(r).length === 2;
+            return !!r && anValidSize(r.boardSize) && r.moves.length > 0 && r.frames.length === r.moves.length + 1 && replaySeats(r).length === 2;
         }
         function anSeatMap() { const m = {}; replaySeats(AN.line).forEach((s, i) => m[s] = i); return m; }
         function anSideToMove() {
@@ -2838,7 +2839,6 @@
         function anBestMove() {
             const side = anSideToMove();
             if (!AN.onLine || side === null || AN.thinking) return;
-            if (!AN.board.some(row => row.some(c => c.owner === side))) { AN.best = '该方还没落子，开局第一步不计算'; anRenderAll(); return; }
             AN.thinking = true; AN.hl = null; AN.best = null; anRenderAll();
             const token = ++AN.token, n = AN.boardSizeNow, frame = AN.frame, line = AN.line;
             const finish = move => {
@@ -3005,7 +3005,7 @@
             document.getElementById('ctrl-nick-update').onclick = () => renameMyPlayer(document.getElementById('ctrl-nick-input').value);
             const lobbyNick = document.getElementById('btn-update-nickname');
             if (lobbyNick) lobbyNick.onclick = () => renameMyPlayer(document.getElementById('online-nickname').value);
-            document.getElementById('an-size-slider').oninput = e => { const v = Number(e.target.value); AN.size = [6, 9, 12].reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a); localStorage.setItem('CW_Analyzer_BoardSize', AN.size); anSyncSetup(); };
+            document.getElementById('an-size-slider').oninput = e => { AN.size = Number(e.target.value); localStorage.setItem('CW_Analyzer_BoardSize', AN.size); anSyncSetup(); };
             document.querySelectorAll('#an-color-seg div').forEach(d => d.onclick = () => { AN.selfColor = Number(d.dataset.c); localStorage.setItem('CW_Analyzer_SelfColor', AN.selfColor); anSyncSetup(); });
             document.getElementById('btn-enter-analyzer').onclick = () => { Haptics.light(); openAnalyzer(); };
             document.getElementById('btn-exit-analyzer').onclick = closeAnalyzer;

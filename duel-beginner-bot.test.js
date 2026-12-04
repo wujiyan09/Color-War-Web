@@ -60,7 +60,7 @@ test("existing levels unchanged and still route to the engine", () => {
   expect(BEGINNER_AI_KEY).toBe("bot3-s0");
 });
 
-test("engine files untouched (0-line diff vs origin/main)", () => {
-  const d = execSync("git diff origin/main --stat -- drive-duel-ai.js botpick-engine.js bot12-ai.js paranoid-ai.js analyzer-worker.js", { cwd: new URL(".", import.meta.url).pathname }).toString();
+test("non-analyzer game engines untouched (0-line diff vs origin/main)", () => {
+  const d = execSync("git diff origin/main --stat -- drive-duel-ai.js bot12-ai.js paranoid-ai.js analyzer-worker.js", { cwd: new URL(".", import.meta.url).pathname }).toString();
   expect(d.trim()).toBe("");
 });

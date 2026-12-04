@@ -15,3 +15,18 @@ test("analyzer returns own cell", () => {
   const m = analyzerBestMove({ cells, size: 6, side: 0, timeMs: 200 });
   expect(owner(cells[m])).toBe(0);
 });
+
+test("analyzer searches opening moves on every supported board size", () => {
+  for (let size = 5; size <= 12; size++) {
+    const move = analyzerBestMove({ cells: new Array(size * size).fill(0), size, side: 0, timeMs: 20 });
+    expect(move).toBeGreaterThanOrEqual(0);
+    expect(move).toBeLessThan(size * size);
+  }
+});
+
+test("analyzer allows an unentered player to open anywhere empty", () => {
+  const cells = new Array(25).fill(0); cells[0] = encode(0, 1);
+  const move = analyzerBestMove({ cells, size: 5, side: 1, timeMs: 20 });
+  expect(move).toBeGreaterThan(0);
+  expect(move).toBeLessThan(cells.length);
+});

@@ -98,6 +98,7 @@ function legalMoves(p) {
   if (p.winner !== null) return [];
   const out = [];
   for (let i = 0; i < p.cells.length; i++) if (owner(p.cells[i]) === p.side) out.push(i);
+  if (out.length === 0) for (let i = 0; i < p.cells.length; i++) if (p.cells[i] === 0) out.push(i);
   return out;
 }
 function evaluate(p) {
@@ -228,9 +229,9 @@ export function bestMove({ cells, size, side, movesRed, movesBlue, limits, signa
   return { move: best, depth: depthDone, score: bestScore, nodes: ctx.nodes };
 }
 
-// Analyzer entry (iOS directBotpickSearch): 5 s, depth 32, fixed 20/20 move counts.
+// Analyzer entry (iOS directBotpickSearch): 5 s, depth 32; infer entry from the board so opening moves stay legal.
 export function analyzerBestMove({ cells, size, side, signal = null, timeMs = 5000 }) {
-  const r = bestMove({ cells, size, side, movesRed: 20, movesBlue: 20,
+  const r = bestMove({ cells, size, side, movesRed: cells.some(c => owner(c) === 0) ? 1 : 0, movesBlue: cells.some(c => owner(c) === 1) ? 1 : 0,
     limits: { timeMs: Math.min(5000, Math.max(20, timeMs)), softTimeMs: null, minTimeMs: 60, maxDepth: 32 }, signal });
   if (r) return r.move;
   const first = cells.findIndex(c => owner(c) === side);
