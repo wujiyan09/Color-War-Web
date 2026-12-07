@@ -89,9 +89,6 @@
             -webkit-mask-image:linear-gradient(to bottom, #000, transparent); mask-image:linear-gradient(to bottom, #000, transparent); }
         body:has(#view-game.active):not(.custom-bg) #game-bg { display:block; }
 
-        /* 液态玻璃模式（liquid-glass.js 启用时才生效）：玻璃由 WebGL2 画布渲染，CSS 毛玻璃关掉 */
-        html.lg-glass #game-bg { display:none !important; }
-        html.lg-glass .glass-panel, html.lg-glass .glass-btn { backdrop-filter: none; -webkit-backdrop-filter: none; }
         .view.active { display: flex; }
 
         .game-title {
@@ -809,7 +806,6 @@
         </div>
     </div>
 
-    <script src="./liquid-glass.js?v=20261207-2" defer></script>
     <script type="module">
         import { initAccount, avatarHTML, decodeCell } from './account.js?v=20261124-4';
         import { chooseDriveDuelMove, strengthCap, DUEL_MAX_STRENGTH } from "./drive-duel-ai.js?v=20261124-3";
